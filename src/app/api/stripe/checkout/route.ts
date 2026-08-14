@@ -1,13 +1,12 @@
 import Stripe from "stripe";
 
-// Lazy initialization prevents build-time crashes if keys are missing
 function getStripeInstance() {
   const secretKey = process.env.STRIPE_SECRET_KEY;
   if (!secretKey) {
     throw new Error("STRIPE_SECRET_KEY is not defined in environment variables.");
   }
   return new Stripe(secretKey, {
-    apiVersion: "2025-02-28.acacia" as any,
+    apiVersion: "2025-02-28.acacia",
   });
 }
 
@@ -15,10 +14,9 @@ export async function POST(req: Request) {
   try {
     const stripe = getStripeInstance();
     
-    // Parse incoming request body
-    const body = await req.json();
+    // Safely consume request stream without unused variable warnings
+    await req.json().catch(() => ({}));
 
-    // Your Stripe checkout session logic here...
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: [
